@@ -1,14 +1,14 @@
 class Multplx < Formula
   desc "Coordinate coding agents from the native Mac app and terminal workspace"
   homepage "https://github.com/KashyapTan/Multplx"
-  url "https://github.com/KashyapTan/Multplx/archive/02ba6907277c5cbe204518a3a825d864378a3356.tar.gz"
-  version "168"
-  sha256 "f0063debe902c944dc25dc0772b76f5752d41493fe5e6edb0a7906eeb9aa2cc5"
+  url "https://github.com/KashyapTan/Multplx/archive/f5656deee06ac5bf6074668e364e09dba0d45fd3.tar.gz"
+  version "169"
+  sha256 "afda97ce513ca06b7c1c72a95df4e291ea4849dc277ea8fb902b0cd9ca754a49"
   license all_of: ["MIT", "OFL-1.1"]
 
   bottle do
-    root_url "https://github.com/KashyapTan/Multplx/releases/download/brew-02ba6907277c5cbe204518a3a825d864378a3356"
-    sha256 arm64_tahoe: "008dd5bffedc4f5bc0f81e5dc5e30dfe16a4659c27a7048427f55e839ecdb9b1"
+    root_url "https://github.com/KashyapTan/Multplx/releases/download/brew-f5656deee06ac5bf6074668e364e09dba0d45fd3"
+    sha256 arm64_tahoe: "6773579c64849402b0b5ac52083c514874ade6a7eaf8ec6c34d1d6a6e176ca2d"
   end
 
   depends_on "rust" => :build
