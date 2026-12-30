@@ -1,8 +1,8 @@
 cask "multplx-app" do
-  version "183"
+  version "184"
   sha256 "ef52d81aec744ee2a021a2885828bea83ff3a005253d114b12fa46239b32fdbf"
 
-  url "https://raw.githubusercontent.com/KashyapTan/Multplx/304c1ef3f614fa34701ea6c2caa0a24557e5c945/macos/Packaging/Discovery.swift"
+  url "https://raw.githubusercontent.com/KashyapTan/Multplx/e093533d6a95c44b5377a213b9b42dd1834b2b98/macos/Packaging/Discovery.swift"
   name "Multplx (Homebrew)"
   desc "Open the current Homebrew installation of Multplx from Applications"
   homepage "https://github.com/KashyapTan/Multplx"
@@ -17,7 +17,28 @@ cask "multplx-app" do
   # full app. No downloaded executable or changes to quarantine are needed.
   preflight_steps do
     run "/bin/test", args: ["!", "-L", "{{appdir}}"]
-    # A failed upgrade restores the old staged bundle before replaying these steps.
+    # Rollback replays this cask with the verified app backed up as a real
+    # directory in staging. Retire its old receipt only there. Homebrew
+    # creates stdout_path exclusively, and placement can change the inode.
+    run "/bin/sh", args: ["-eu", "-c", <<~'RESTORE', "multplx-restore", "{{staged_path}}"]
+      app="$1/Multplx (Homebrew).app"
+      receipt="$1/launcher-inode"
+      [ ! -L "$1" ] && [ ! -L "$app" ] && [ ! -L "$receipt" ] || exit 1
+      if [ ! -e "$app" ] && [ ! -e "$receipt" ]; then exit 0; fi
+      [ -d "$app" ] && [ -f "$receipt" ] || exit 1
+      [ -f "$1/signed-launcher" ] && [ ! -L "$1/signed-launcher" ] || exit 1
+      /bin/test -O "$app"
+      /bin/test -O "$receipt"
+      IFS= read -r inode < "$receipt"
+      case "$inode" in ''|*[!0-9]*) exit 1 ;; esac
+      printf '%s\n' "$inode" | /usr/bin/cmp - "$receipt"
+      executable="$app/Contents/MacOS/MultplxLauncher"
+      [ -f "$executable" ] && [ ! -L "$executable" ] || exit 1
+      /usr/bin/cmp "$1/signed-launcher" "$executable"
+      /usr/bin/codesign --verify --strict "$app"
+      /bin/unlink "$receipt"
+    RESTORE
+
     unless_path_exists "Multplx (Homebrew).app" do
       mkdir_p "Multplx (Homebrew).app/Contents/MacOS"
       mkdir_p "ModuleCache"
@@ -65,10 +86,16 @@ cask "multplx-app" do
     run "/bin/sh", args: ["-eu", "-c", <<~'GUARD', "multplx-uninstall", "{{appdir}}", "{{staged_path}}"]
       app="$1/Multplx (Homebrew).app"
       [ -d "$1" ] && [ -x "$1" ] && [ ! -L "$1" ] && [ ! -L "$app" ] || exit 1
+      [ ! -L "$2" ] || exit 1
       [ -e "$app" ] || exit 0
       /bin/test -O "$app"
+      [ -f "$2/launcher-inode" ] && [ ! -L "$2/launcher-inode" ] || exit 1
+      /bin/test -O "$2/launcher-inode"
+      [ -f "$2/signed-launcher" ] && [ ! -L "$2/signed-launcher" ] || exit 1
       /usr/bin/stat -f "%i" "$app" | /usr/bin/cmp - "$2/launcher-inode"
-      /usr/bin/cmp "$2/signed-launcher" "$app/Contents/MacOS/MultplxLauncher"
+      executable="$app/Contents/MacOS/MultplxLauncher"
+      [ -f "$executable" ] && [ ! -L "$executable" ] || exit 1
+      /usr/bin/cmp "$2/signed-launcher" "$executable"
       /usr/bin/codesign --verify --strict "$app"
     GUARD
   end
