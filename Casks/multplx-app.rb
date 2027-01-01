@@ -1,8 +1,8 @@
 cask "multplx-app" do
-  version "207"
+  version "208"
   sha256 "ef52d81aec744ee2a021a2885828bea83ff3a005253d114b12fa46239b32fdbf"
 
-  url "https://raw.githubusercontent.com/KashyapTan/Multplx/f913cc82566857a93a05cbb380e1cb9d37a728fa/macos/Packaging/Discovery.swift"
+  url "https://raw.githubusercontent.com/KashyapTan/Multplx/c41d96b19c9f3531f9ab71b2ff464e96482a5aab/macos/Packaging/Discovery.swift"
   name "Multplx (Homebrew)"
   desc "Open the current Homebrew installation of Multplx from Applications"
   homepage "https://github.com/KashyapTan/Multplx"
